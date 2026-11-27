@@ -21,10 +21,10 @@ CONCURRENCY = 4
 DATASET = "TwoWikiMultiHop" # Choose "MuSiQuE" or "TwoWikiMultiHop"
 
 # LLM / embeddings (local Ollama, OpenAI-compatible endpoint)
-LLM_ENDPOINT = "http://172.17.0.1:11434/v1"
-LLM_API_KEY = "not-needed"
-LLM_MODEL = "phi4:latest"
-EMBEDDING_MODEL = "qwen3-embedding:0.6b"
+LLM_ENDPOINT = "...."
+LLM_API_KEY = "...."
+LLM_MODEL = "...."
+EMBEDDING_MODEL = "...."
 
 # Neo4j (reachable without Docker)
 NEO4J_URL = "...."
