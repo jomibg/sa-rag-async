@@ -2,7 +2,7 @@ from collections import deque
 from typing import List, Dict, Tuple
 
 async def run_sa(
-	adj_dict: Dict[str, List[Tuple]],
+    adj_dict: Dict[str, List[Tuple]],
     initially_activated: List[str],
     activation_threshold: float,
     pruning_threshold: float) -> Tuple[set, set]:
@@ -18,23 +18,24 @@ async def run_sa(
         A tuple containing (set of relevant triplet indices, set of relevant entity names).
     """
     entity_score = {e: 0 for e in adj_dict.keys()}
+    queue = deque()
     for e in initially_activated:
         entity_score[e] = max(1, entity_score[e])
-        visited = set()
-        queue = deque([e])
-        while queue:
-            node = queue.popleft()
-            if node in visited:
-                continue
-            visited.add(node)
-            for arc in adj_dict[node]: 
-                target, arc_index, prob = arc
-                entity_score[target] = min(1, entity_score[target] + prob * entity_score[node])
-                if target not in visited:
-                    queue.append(target)
+        queue.append(e)
+    visited = set()
+    while queue:
+        node = queue.popleft()
+        if node in visited:
+            continue
+        visited.add(node)
+        for arc in adj_dict[node]:
+            target, arc_index, prob = arc
+            entity_score[target] = min(1, entity_score[target] + prob * entity_score[node])
+            if target not in visited:
+                queue.append(target)
     activated_entities = {k for k, v in entity_score.items() if v > activation_threshold}
     relevant_triplets = {a[1] for e, arcs in adj_dict.items() if e in activated_entities
-                             for a in arcs if a[0] in activated_entities and a[2] >= pruning_threshold}
+                             for a in arcs if a[0] in activated_entities}
     return relevant_triplets, activated_entities
 
 async def create_adj_dict(normalization_parameter, arc_list: List[Dict], initially_activated: List[str]) -> Dict[str, List[Tuple]]:
@@ -199,6 +200,7 @@ class GraphRetrievalMixin:
         activating_descriptions: int,
         activation_threshold: float,
         pruning_threshold: float,
+        attach_relations: bool = True
     ) -> str:
         """Run one step of retrieval and diffusion to assemble context.
 
@@ -242,8 +244,9 @@ class GraphRetrievalMixin:
             )
             for i in relevant_triplets
         ]
+        relation = '**Key relationships**' + '\n' + '\n'.join(triplets_context)
         context = (
             "### Context " + '\n' + '\n\n'.join(documents)
-            + '\n' + '**Key relationships**' + '\n' + '\n'.join(triplets_context)
+            + '\n' +  relation if attach_relations else ''
         )
         return context

@@ -77,8 +77,9 @@ async def amain():
             golden_answers = [item["answer"] for item in qa_pairs]
             answers = load_json_file(f"../results/answers/{pipeline.name}_{cfg.benchmark}_{cfg.number_of_questions}.json")
             produced_answers = [a["answer"] for a in answers]
-            results = execute_evaluation(questions, produced_answers,
-                golden_answers, evaluator_metrics=cfg.evaluation_metrics, eval_model=eval_model)
+            results = await execute_evaluation(questions, produced_answers,
+                golden_answers, evaluator_metrics=cfg.evaluation_metrics, eval_model=eval_model,
+                max_concurrency=cfg.concurrency)
             save_json_file(f"../results/evaluation/metrics/{pipeline.name}_{cfg.benchmark}_{cfg.number_of_questions}.json", results)
             generate_metrics_dashboard(f"../results/evaluation/metrics/{pipeline.name}_{cfg.benchmark}_{cfg.number_of_questions}.json",
                 f"../results/evaluation/dashboards/{pipeline.name}_{cfg.benchmark}_{cfg.number_of_questions}.html", cfg.benchmark)

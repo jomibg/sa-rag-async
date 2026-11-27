@@ -12,7 +12,7 @@ class SaPipelineCot(RetrievalPipeline, GraphRetrievalMixin):
     def __init__(self, name, neo4j_url, neo4j_user, neo4j_password,
         llm_endpoint_url, llm_api_key, llm_model, embedding_model,
         answering_prompt, reasoning_enabled, reasoning_prompt, reasoning_steps,
-        retrieve_k,
+        retrieve_k, attach_relations,
         # sa parameters
         activating_descriptions, normalization_parameter, activation_threshold, pruning_threshold, k_hop
     ):
@@ -23,6 +23,7 @@ class SaPipelineCot(RetrievalPipeline, GraphRetrievalMixin):
             notifications_disabled_categories=["DEPRECATION"],
         )
         self.retrieve_k = retrieve_k
+        self.attach_relations = attach_relations
         with open(answering_prompt, 'r') as f:
             self.answering_prompt = f.read()
         self.reasoning_enabled = reasoning_enabled
@@ -101,7 +102,8 @@ class SaPipelineCot(RetrievalPipeline, GraphRetrievalMixin):
                 self.retrieve_k,
                 self.activating_descriptions,
                 self.activation_threshold,
-                self.pruning_threshold
+                self.pruning_threshold,
+                self.attach_relations
             )
             context = (f"# Known information:\n{summarized_context}\n"
                        f"# Additional facts:\n{new_context[_CONTEXT_PREFIX_LEN:]}")

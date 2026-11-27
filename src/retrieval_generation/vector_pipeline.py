@@ -54,7 +54,7 @@ class VectorRetrievalPipeline(RetrievalPipeline):
         return {
             'answer': parsed.final_answer,
             'reasoning': parsed.reasoning,
-            'knowledge': context
+            'knowledge': context_text
         }
 
     async def _apply_reasoning_steps(self, query: str, context: str, top_k: int) -> tuple:

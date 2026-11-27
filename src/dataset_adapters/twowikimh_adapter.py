@@ -4,7 +4,6 @@ import json
 import random
 from typing import Optional, Any, List, Tuple
 
-import httpx
 import numpy as np
 from openai import AsyncOpenAI
 
@@ -18,8 +17,7 @@ class TwoWikiMultihopAdapter:
     """
 
     DOWNLOAD_URL = (
-        "https://huggingface.co/datasets/voidful/2WikiMultihopQA/"
-        "resolve/main/dev.json"
+        "----------"
     )
 
     def __init__(
@@ -59,23 +57,17 @@ class TwoWikiMultihopAdapter:
                 out.append(np.asarray(vec, dtype=np.float32))
         return out
 
-    # ---- Raw corpus loading (file preferred, async HTTP fallback) -----
+    # ---- Raw corpus loading -------------------------------------------
     async def _get_raw_corpus(self) -> List[dict[str, Any]]:
-        """Load raw 2WikiMultihopQA corpus from file or download it."""
+        """Load the raw 2WikiMultihopQA corpus from a local file."""
         if os.path.exists(self.dataset_path):
             with open(self.dataset_path, "r", encoding="utf-8") as f:
                 return json.load(f)
 
-        # Fallback: download from HuggingFace and persist locally.
-        async with httpx.AsyncClient(timeout=120.0) as http:
-            resp = await http.get(self.DOWNLOAD_URL)
-            resp.raise_for_status()
-            corpus_json = resp.json()
-
-        os.makedirs(os.path.dirname(self.dataset_path) or ".", exist_ok=True)
-        with open(self.dataset_path, "w", encoding="utf-8") as f:
-            json.dump(corpus_json, f, ensure_ascii=False, indent=4)
-        return corpus_json
+        raise FileNotFoundError(
+            f"2WikiMultihopQA dataset not found at '{self.dataset_path}'. "
+            f"Please download the dataset from {self.DOWNLOAD_URL}."
+        )
 
     # ---- Corpus extraction with batched, in-memory cosine dedup --------
     async def _build_corpus(self, raw_corpus: List[dict[str, Any]]) -> List[str]:

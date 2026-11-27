@@ -16,8 +16,7 @@ class MusiqueQAAdapter:
     """
 
     DOWNLOAD_URL = (
-        "https://drive.google.com/file/d/"
-        "1tGdADlNjWFaHLeZZGShh2IRcpO6Lv24h/view?usp=sharing"
+        "----------"
     )
 
     def __init__(
